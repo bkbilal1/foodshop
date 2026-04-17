@@ -1,7 +1,8 @@
-import { Button } from '@/components/ui/button';
+import ProductCard from '@/components/product-card';
+import UserMenu from '@/components/user-menu';
 import { type Branch, type Category, type Product, type SharedData } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Facebook, Instagram, MapPin, Menu, Phone, ShoppingBag, ShoppingCart, Twitter, X } from 'lucide-react';
+import { Facebook, Instagram, LayoutDashboard, LogOut, MapPin, Menu, Phone, ShoppingBag, ShoppingCart, Twitter, User as UserIcon, X } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
 interface WelcomeProps {
@@ -29,7 +30,7 @@ export default function Welcome({ topProducts, featuredProducts, categories, bra
                 <meta name="description" content="ChammanBiryani — authentic biryani, BBQ and desserts. Order online from your nearest branch." />
             </Head>
 
-            <div className="min-h-screen bg-stone-50 text-stone-900">
+            <div className="min-h-screen overflow-x-hidden bg-stone-50 text-stone-900">
                 {/* Top bar */}
                 <div className="bg-stone-900 text-stone-200 text-xs">
                     <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2">
@@ -75,36 +76,85 @@ export default function Welcome({ topProducts, featuredProducts, categories, bra
                                     </span>
                                 )}
                             </Link>
-                            {auth.user ? (
-                                <Link
-                                    href={route('dashboard')}
-                                    className="hidden rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 sm:inline-block"
-                                >
-                                    Dashboard
-                                </Link>
-                            ) : (
-                                <>
-                                    <Link href={route('login')} className="hidden rounded-md px-3 py-2 text-sm font-medium hover:bg-stone-100 sm:inline-block">Sign in</Link>
-                                    <Link href={route('register')} className="hidden rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 sm:inline-block">Sign up</Link>
-                                </>
-                            )}
-                            <button onClick={() => setNavOpen((s) => !s)} className="rounded-md p-2 hover:bg-stone-100 md:hidden">
+                            {/* Desktop only: avatar dropdown */}
+                            <div className="hidden md:block">
+                                <UserMenu />
+                            </div>
+                            <button
+                                onClick={() => setNavOpen((s) => !s)}
+                                className="rounded-md p-2 hover:bg-stone-100 md:hidden"
+                                aria-label="Open menu"
+                            >
                                 {navOpen ? <X className="size-5" /> : <Menu className="size-5" />}
                             </button>
                         </div>
                     </div>
                     {navOpen && (
                         <div className="border-t border-stone-200 bg-white md:hidden">
-                            <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 text-sm">
-                                <Link href="/" className="rounded-md px-2 py-2 hover:bg-stone-100">Home</Link>
-                                <Link href={route('menu.index')} className="rounded-md px-2 py-2 hover:bg-stone-100">Menu</Link>
-                                <a href="#explore" className="rounded-md px-2 py-2 hover:bg-stone-100">Categories</a>
-                                <a href="#about" className="rounded-md px-2 py-2 hover:bg-stone-100">About</a>
-                                <a href="#branches" className="rounded-md px-2 py-2 hover:bg-stone-100">Branches</a>
+                            <div className="mx-auto flex max-w-7xl flex-col px-4 py-3 text-sm">
+                                {auth.user && (
+                                    <div className="mb-2 flex items-center gap-3 rounded-lg bg-stone-50 p-3">
+                                        <span className="flex size-10 items-center justify-center rounded-full bg-amber-600 text-base font-bold text-white">
+                                            {auth.user.name.trim().charAt(0).toUpperCase()}
+                                        </span>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate font-semibold">{auth.user.name}</p>
+                                            <p className="truncate text-xs text-stone-500">{auth.user.email}</p>
+                                            <span className="mt-0.5 inline-block rounded-full bg-stone-200 px-2 py-0.5 text-[10px] uppercase tracking-wide text-stone-600">
+                                                {auth.user.role.replace('_', ' ')}
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
+                                <Link href="/" onClick={() => setNavOpen(false)} className="rounded-md px-2 py-2 hover:bg-stone-100">Home</Link>
+                                <Link href={route('menu.index')} onClick={() => setNavOpen(false)} className="rounded-md px-2 py-2 hover:bg-stone-100">Menu</Link>
+                                <a href="#explore" onClick={() => setNavOpen(false)} className="rounded-md px-2 py-2 hover:bg-stone-100">Categories</a>
+                                <a href="#about" onClick={() => setNavOpen(false)} className="rounded-md px-2 py-2 hover:bg-stone-100">About</a>
+                                <a href="#branches" onClick={() => setNavOpen(false)} className="rounded-md px-2 py-2 hover:bg-stone-100">Branches</a>
+
+                                {auth.user && (
+                                    <>
+                                        <div className="my-2 border-t border-stone-200" />
+                                        {(auth.user.role === 'super_admin' || auth.user.role === 'branch_admin') && (
+                                            <Link
+                                                href={route('dashboard')}
+                                                onClick={() => setNavOpen(false)}
+                                                className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-stone-100"
+                                            >
+                                                <LayoutDashboard className="size-4 text-stone-500" /> Dashboard
+                                            </Link>
+                                        )}
+                                        <Link
+                                            href={route('orders.index')}
+                                            onClick={() => setNavOpen(false)}
+                                            className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-stone-100"
+                                        >
+                                            <ShoppingBag className="size-4 text-stone-500" /> My Orders
+                                        </Link>
+                                        <Link
+                                            href={route('profile.edit')}
+                                            onClick={() => setNavOpen(false)}
+                                            className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-stone-100"
+                                        >
+                                            <UserIcon className="size-4 text-stone-500" /> Profile
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setNavOpen(false);
+                                                router.post(route('logout'));
+                                            }}
+                                            className="mt-1 flex items-center gap-3 rounded-md px-2 py-2 text-left text-rose-600 hover:bg-rose-50"
+                                        >
+                                            <LogOut className="size-4" /> Log out
+                                        </button>
+                                    </>
+                                )}
+
                                 {!auth.user && (
-                                    <div className="flex gap-2 pt-2">
-                                        <Link href={route('login')} className="flex-1 rounded-md border border-stone-300 px-3 py-2 text-center">Sign in</Link>
-                                        <Link href={route('register')} className="flex-1 rounded-md bg-amber-600 px-3 py-2 text-center text-white">Sign up</Link>
+                                    <div className="mt-2 flex gap-2 border-t border-stone-200 pt-3">
+                                        <Link href={route('login')} onClick={() => setNavOpen(false)} className="flex-1 rounded-md border border-stone-300 px-3 py-2 text-center">Sign in</Link>
+                                        <Link href={route('register')} onClick={() => setNavOpen(false)} className="flex-1 rounded-md bg-amber-600 px-3 py-2 text-center text-white">Sign up</Link>
                                     </div>
                                 )}
                             </div>
@@ -114,23 +164,21 @@ export default function Welcome({ topProducts, featuredProducts, categories, bra
 
                 {/* HERO */}
                 <section
-                    className="relative overflow-hidden bg-stone-900 text-white"
+                    className="relative flex min-h-[calc(100svh-64px)] items-center overflow-hidden bg-stone-900 text-white sm:min-h-0"
                     style={{
                         backgroundImage:
-                            "linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.65)), url('https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=1600&q=80')",
+                            "linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=1800&q=85')",
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                     }}
                 >
-                    <div className="mx-auto max-w-7xl px-4 py-24 md:py-36">
+                    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:py-24 md:py-36">
                         <div className="max-w-2xl">
-                            <p className="mb-3 font-serif text-amber-300 italic">Sweet Treats,</p>
-                            <h1 className="font-serif text-5xl font-bold leading-tight md:text-6xl lg:text-7xl">
-                                Perfect <span className="italic text-amber-300">Eats</span>
+                            <h1 className="whitespace-nowrap font-serif text-[2rem] font-bold leading-tight sm:text-5xl md:text-6xl lg:text-7xl">
+                                Chamman <span className="italic text-amber-300">Biryani</span>
                             </h1>
-                            <p className="mt-5 max-w-lg text-stone-200">
-                                Slow-cooked biryani, tandoor-fresh BBQ and old-school Lahori desserts —
-                                hand-crafted in our kitchens and delivered hot to your door.
+                            <p className="mt-5 max-w-lg text-lg text-stone-200 italic">
+                                Zaiqe shor machate hen.
                             </p>
                             <div className="mt-8 flex gap-3">
                                 <Link
@@ -153,7 +201,7 @@ export default function Welcome({ topProducts, featuredProducts, categories, bra
                 {/* TOP PRODUCTS */}
                 <section className="mx-auto max-w-7xl px-4 py-16">
                     <SectionTitle title="Top Products" />
-                    <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {topProducts.map((p) => (
                             <ProductCard key={p.id} product={p} onAdd={() => addToCart(p.id)} />
                         ))}
@@ -244,7 +292,7 @@ export default function Welcome({ topProducts, featuredProducts, categories, bra
                 {/* FEATURED */}
                 <section className="mx-auto max-w-7xl px-4 py-16">
                     <SectionTitle title="Featured Treats" />
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {featuredProducts.map((p) => (
                             <ProductCard key={p.id} product={p} onAdd={() => addToCart(p.id)} />
                         ))}
@@ -322,44 +370,6 @@ function SectionTitle({ title }: { title: string }) {
         <div className="mb-8 text-center">
             <h2 className="font-serif text-3xl font-bold md:text-4xl">{title}</h2>
             <div className="mx-auto mt-2 h-1 w-16 rounded-full bg-amber-600" />
-        </div>
-    );
-}
-
-function ProductCard({ product, onAdd }: { product: Product; onAdd: () => void }) {
-    const hasDiscount = product.discount_price !== null;
-    return (
-        <div className="group overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-stone-200 transition hover:shadow-lg">
-            <div className="relative aspect-square overflow-hidden bg-stone-100">
-                {product.image && (
-                    <img
-                        src={product.image}
-                        alt={product.name}
-                        className="size-full object-cover transition duration-500 group-hover:scale-110"
-                    />
-                )}
-                {hasDiscount && (
-                    <span className="absolute left-3 top-3 rounded-full bg-amber-600 px-2.5 py-1 text-[10px] font-bold uppercase text-white">
-                        Sale
-                    </span>
-                )}
-            </div>
-            <div className="p-3">
-                <h3 className="truncate text-sm font-semibold">{product.name}</h3>
-                <div className="mt-1 flex items-baseline gap-2">
-                    <span className="font-bold text-amber-700">Rs {Number(product.discount_price ?? product.price).toFixed(0)}</span>
-                    {hasDiscount && (
-                        <span className="text-xs text-stone-400 line-through">Rs {Number(product.price).toFixed(0)}</span>
-                    )}
-                </div>
-                <Button
-                    onClick={onAdd}
-                    size="sm"
-                    className="mt-3 w-full bg-stone-900 hover:bg-amber-700"
-                >
-                    Add to Cart
-                </Button>
-            </div>
         </div>
     );
 }

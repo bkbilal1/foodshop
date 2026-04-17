@@ -1,18 +1,31 @@
+import ProductCard from '@/components/product-card';
 import PublicLayout from '@/layouts/public-layout';
 import { type Branch, type Category, type Product } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
+interface CategoryCard {
+    id: number;
+    slug: string;
+    name: string;
+    image: string | null;
+    product_count: number;
+    sample_product_id: number | null;
+    starting_price: number | null;
+}
+
 interface Props {
     products: Product[];
+    categoryCards: CategoryCard[];
     categories: Category[];
     branches: Branch[];
     filters: { branch: number; category: string; q: string };
 }
 
-export default function MenuIndex({ products, categories, branches, filters }: Props) {
+export default function MenuIndex({ products, categoryCards, categories, branches, filters }: Props) {
     const [q, setQ] = useState(filters.q || '');
+    const isDefault = !filters.category && !filters.q;
 
     const apply = (next: Partial<Props['filters']>) => {
         router.get(route('menu.index'), { ...filters, ...next }, { preserveState: true, preserveScroll: true });
@@ -77,42 +90,62 @@ export default function MenuIndex({ products, categories, branches, filters }: P
                     ))}
                 </div>
 
-                <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                    {products.map((p) => {
-                        const hasDiscount = p.discount_price !== null;
-                        return (
-                            <div key={p.id} className="group overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-stone-200 transition hover:shadow-lg">
-                                <div className="relative aspect-square overflow-hidden bg-stone-100">
-                                    {p.image && (
-                                        <img src={p.image} alt={p.name} className="size-full object-cover transition duration-500 group-hover:scale-110" />
-                                    )}
-                                    {hasDiscount && (
-                                        <span className="absolute left-3 top-3 rounded-full bg-amber-600 px-2.5 py-1 text-[10px] font-bold uppercase text-white">Sale</span>
-                                    )}
-                                </div>
-                                <div className="p-3">
-                                    <div className="text-[10px] uppercase tracking-wide text-stone-500">{p.category?.name}</div>
-                                    <h3 className="truncate text-sm font-semibold">{p.name}</h3>
-                                    <p className="mt-1 line-clamp-2 text-xs text-stone-500">{p.description}</p>
-                                    <div className="mt-2 flex items-baseline gap-2">
-                                        <span className="font-bold text-amber-700">Rs {Number(p.discount_price ?? p.price).toFixed(0)}</span>
-                                        {hasDiscount && (
-                                            <span className="text-xs text-stone-400 line-through">Rs {Number(p.price).toFixed(0)}</span>
-                                        )}
-                                    </div>
-                                    <button
-                                        onClick={() => addToCart(p.id)}
-                                        className="mt-3 w-full rounded-md bg-stone-900 py-2 text-xs font-medium text-white hover:bg-amber-700"
-                                    >
-                                        Add to Cart
-                                    </button>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                {/* Default view: category cards */}
+                {isDefault ? (
+                    <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        {categoryCards.map((c) => {
+                            // If the category has only one product, link straight to it.
+                            const href =
+                                c.product_count > 1
+                                    ? route('menu.index', { category: c.slug })
+                                    : c.sample_product_id
+                                        ? route('products.show', c.sample_product_id)
+                                        : route('menu.index', { category: c.slug });
 
-                {products.length === 0 && (
+                            return (
+                                <Link
+                                    key={c.id}
+                                    href={href}
+                                    className="group relative flex aspect-[4/5] flex-col overflow-hidden rounded-2xl text-white shadow-xl ring-1 ring-stone-800"
+                                >
+                                    {c.image ? (
+                                        <img
+                                            src={c.image}
+                                            alt={c.name}
+                                            className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110"
+                                        />
+                                    ) : (
+                                        <div className="absolute inset-0 bg-stone-800" />
+                                    )}
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/15" />
+
+                                    <div className="relative z-10 mt-auto flex flex-col gap-1 p-5">
+                                        <span className="text-xs uppercase tracking-widest text-amber-300">Category</span>
+                                        <h3 className="font-serif text-3xl font-bold drop-shadow-md">{c.name}</h3>
+                                        <p className="text-sm text-stone-200">
+                                            {c.product_count} option{c.product_count > 1 ? 's' : ''}
+                                            {c.starting_price !== null && c.product_count > 1 && (
+                                                <> · from Rs {c.starting_price.toFixed(0)}</>
+                                            )}
+                                        </p>
+                                        <span className="mt-3 inline-flex w-fit rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold shadow-md transition group-hover:bg-amber-700">
+                                            {c.product_count > 1 ? 'View all' : 'View'} →
+                                        </span>
+                                    </div>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                ) : (
+                    /* Filtered view: product cards */
+                    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3">
+                        {products.map((p) => (
+                            <ProductCard key={p.id} product={p} onAdd={() => addToCart(p.id)} />
+                        ))}
+                    </div>
+                )}
+
+                {!isDefault && products.length === 0 && (
                     <div className="mt-12 rounded-xl bg-white p-10 text-center text-stone-500 ring-1 ring-stone-200">
                         No products match your filters. <Link href={route('menu.index')} className="text-amber-700 underline">Reset</Link>
                     </div>

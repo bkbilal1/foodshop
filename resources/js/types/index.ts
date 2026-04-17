@@ -21,6 +21,7 @@ export interface NavItem {
     url: string;
     icon?: LucideIcon | null;
     isActive?: boolean;
+    badge?: number | null;
 }
 
 export interface SharedData {
@@ -28,6 +29,7 @@ export interface SharedData {
     quote: { message: string; author: string };
     auth: Auth;
     cartCount: number;
+    pendingOrdersCount: number;
     flash: { success?: string | null; error?: string | null };
     [key: string]: unknown;
 }
@@ -104,6 +106,7 @@ export interface Order {
     customer_phone: string;
     customer_address: string;
     notes: string | null;
+    cancellation_reason: string | null;
     payment_method: 'cod' | 'card' | 'upi';
     created_at: string;
     items?: OrderItem[];

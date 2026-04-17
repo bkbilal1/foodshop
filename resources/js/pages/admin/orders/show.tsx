@@ -1,6 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type Order } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
+import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -12,9 +13,27 @@ const STATUSES = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'deli
 
 export default function AdminOrderShow({ order }: { order: Order }) {
     const [status, setStatus] = useState(order.status);
+    const [reason, setReason] = useState(order.cancellation_reason ?? '');
+    const [reasonError, setReasonError] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+
+    const isCancelling = status === 'cancelled';
 
     const updateStatus = () => {
-        router.patch(route('admin.orders.status', order.id), { status }, { preserveScroll: true });
+        if (isCancelling && reason.trim().length === 0) {
+            setReasonError('Please give the customer a reason for cancelling.');
+            return;
+        }
+        setReasonError(null);
+        setSaving(true);
+        router.patch(
+            route('admin.orders.status', order.id),
+            { status, cancellation_reason: isCancelling ? reason : null },
+            {
+                preserveScroll: true,
+                onFinish: () => setSaving(false),
+            },
+        );
     };
 
     return (
@@ -24,6 +43,16 @@ export default function AdminOrderShow({ order }: { order: Order }) {
                 <Link href={route('admin.orders.index')} className="text-sm text-amber-700 hover:underline">&larr; Back to orders</Link>
                 <h1 className="mt-2 font-serif text-2xl font-bold">Order {order.order_number}</h1>
                 <p className="text-sm text-muted-foreground">Placed on {new Date(order.created_at).toLocaleString()}</p>
+
+                {order.status === 'cancelled' && order.cancellation_reason && (
+                    <div className="mt-4 flex items-start gap-3 rounded-xl border-2 border-rose-300 bg-rose-50 p-4 text-rose-900">
+                        <AlertTriangle className="mt-0.5 size-5 flex-shrink-0" />
+                        <div>
+                            <p className="font-semibold">This order was cancelled</p>
+                            <p className="text-sm">Reason given: <em>"{order.cancellation_reason}"</em></p>
+                        </div>
+                    </div>
+                )}
 
                 <div className="mt-6 grid gap-6 md:grid-cols-3">
                     <div className="md:col-span-2 space-y-6">
@@ -46,12 +75,44 @@ export default function AdminOrderShow({ order }: { order: Order }) {
 
                         <section className="rounded-xl border bg-card p-5">
                             <h2 className="font-semibold">Update Status</h2>
-                            <div className="mt-3 flex gap-3">
-                                <select className="flex-1 rounded-md border bg-background px-3 py-2 text-sm" value={status} onChange={(e) => setStatus(e.target.value as Order['status'])}>
+                            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                                <select
+                                    className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/20"
+                                    value={status}
+                                    onChange={(e) => setStatus(e.target.value as Order['status'])}
+                                >
                                     {STATUSES.map((s) => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
                                 </select>
-                                <button onClick={updateStatus} className="rounded-md bg-amber-600 px-5 py-2 text-sm font-medium text-white hover:bg-amber-700">Save</button>
+                                <button
+                                    onClick={updateStatus}
+                                    disabled={saving}
+                                    className="rounded-md bg-amber-600 px-5 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-60"
+                                >
+                                    {saving ? 'Saving...' : 'Save'}
+                                </button>
                             </div>
+
+                            {isCancelling && (
+                                <div className="mt-4 rounded-lg border-2 border-rose-200 bg-rose-50 p-4">
+                                    <label className="block text-sm font-medium text-rose-900">
+                                        Reason for cancelling <span className="text-rose-600">*</span>
+                                    </label>
+                                    <p className="mt-1 text-xs text-rose-800">
+                                        The customer will see this message on their order page.
+                                    </p>
+                                    <textarea
+                                        value={reason}
+                                        onChange={(e) => {
+                                            setReason(e.target.value);
+                                            if (reasonError && e.target.value.trim().length > 0) setReasonError(null);
+                                        }}
+                                        rows={3}
+                                        className="mt-2 w-full rounded-md border border-rose-300 bg-white px-3 py-2 text-sm focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20"
+                                        placeholder="e.g. Sorry — the kitchen is closed early today. We've issued a refund."
+                                    />
+                                    {reasonError && <p className="mt-1 text-xs font-semibold text-rose-700">{reasonError}</p>}
+                                </div>
+                            )}
                         </section>
                     </div>
 

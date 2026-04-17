@@ -37,39 +37,65 @@ export default function CartIndex({ items, subtotal, deliveryFee, total }: Props
                 {items.length === 0 ? (
                     <div className="mt-8 rounded-xl bg-white p-10 text-center ring-1 ring-stone-200">
                         <p className="text-stone-600">Your cart is empty.</p>
-                        <Link href={route('menu.index')} className="mt-4 inline-block rounded-md bg-amber-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-amber-700">
-                            Browse Menu
-                        </Link>
+                        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                            <Link href={route('menu.index')} className="rounded-md bg-amber-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-amber-700">
+                                Browse Menu
+                            </Link>
+                            {auth.user && (
+                                <Link href={route('orders.index')} className="rounded-md border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium hover:bg-stone-50">
+                                    Track Your Orders
+                                </Link>
+                            )}
+                        </div>
                     </div>
                 ) : (
                     <div className="mt-6 grid gap-6 lg:grid-cols-3">
                         <div className="lg:col-span-2">
-                            <ul className="divide-y divide-stone-200 overflow-hidden rounded-xl bg-white ring-1 ring-stone-200">
+                            <ul className="space-y-3 sm:space-y-0 sm:divide-y sm:divide-stone-200 sm:overflow-hidden sm:rounded-xl sm:bg-white sm:ring-1 sm:ring-stone-200">
                                 {items.map((line) => (
-                                    <li key={line.product.id} className="flex items-center gap-4 p-4">
-                                        <div className="size-20 overflow-hidden rounded-md bg-stone-100">
+                                    <li
+                                        key={line.product.id}
+                                        className="flex flex-wrap items-start gap-3 rounded-xl bg-white p-4 ring-1 ring-stone-200 sm:flex-nowrap sm:items-center sm:gap-4 sm:rounded-none sm:ring-0"
+                                    >
+                                        <div className="size-20 flex-shrink-0 overflow-hidden rounded-md bg-stone-100">
                                             {line.product.image && (
                                                 <img src={line.product.image} alt={line.product.name} className="size-full object-cover" />
                                             )}
                                         </div>
-                                        <div className="flex-1">
-                                            <div className="font-semibold">{line.product.name}</div>
-                                            <div className="text-xs text-stone-500">{line.product.branch?.name}</div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="truncate font-semibold">{line.product.name}</div>
+                                            <div className="truncate text-xs text-stone-500">{line.product.branch?.name}</div>
                                             <div className="mt-1 text-sm text-amber-700">Rs {line.unit_price.toFixed(0)}</div>
                                         </div>
-                                        <div className="flex items-center gap-2 rounded-md border border-stone-300">
-                                            <button onClick={() => setQty(line.product.id, Math.max(0, line.quantity - 1))} className="p-2 hover:bg-stone-100">
-                                                <Minus className="size-3" />
-                                            </button>
-                                            <span className="w-8 text-center text-sm">{line.quantity}</span>
-                                            <button onClick={() => setQty(line.product.id, line.quantity + 1)} className="p-2 hover:bg-stone-100">
-                                                <Plus className="size-3" />
+
+                                        {/* Mobile: full-width row of qty + total + delete; Desktop: inline */}
+                                        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:gap-4">
+                                            <div className="flex items-center gap-1 rounded-md border border-stone-300">
+                                                <button
+                                                    onClick={() => setQty(line.product.id, Math.max(0, line.quantity - 1))}
+                                                    className="p-2 hover:bg-stone-100"
+                                                    aria-label="Decrease"
+                                                >
+                                                    <Minus className="size-3" />
+                                                </button>
+                                                <span className="w-8 text-center text-sm font-medium">{line.quantity}</span>
+                                                <button
+                                                    onClick={() => setQty(line.product.id, line.quantity + 1)}
+                                                    className="p-2 hover:bg-stone-100"
+                                                    aria-label="Increase"
+                                                >
+                                                    <Plus className="size-3" />
+                                                </button>
+                                            </div>
+                                            <div className="w-20 text-right font-semibold sm:w-24">Rs {line.line_total.toFixed(0)}</div>
+                                            <button
+                                                onClick={() => remove(line.product.id)}
+                                                className="rounded-md p-2 text-stone-400 hover:bg-rose-50 hover:text-rose-600"
+                                                aria-label="Remove"
+                                            >
+                                                <Trash2 className="size-4" />
                                             </button>
                                         </div>
-                                        <div className="w-24 text-right font-semibold">Rs {line.line_total.toFixed(0)}</div>
-                                        <button onClick={() => remove(line.product.id)} className="rounded-md p-2 text-stone-400 hover:bg-rose-50 hover:text-rose-600">
-                                            <Trash2 className="size-4" />
-                                        </button>
                                     </li>
                                 ))}
                             </ul>

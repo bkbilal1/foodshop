@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Branch;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -98,5 +97,68 @@ class CartController extends Controller
         $request->session()->forget('cart');
 
         return back();
+    }
+
+    public function bundle(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'quantity' => 'required|integer|min:1|max:50',
+            'addons' => 'nullable|array',
+            'addons.*.product_id' => 'required|integer|exists:products,id',
+            'addons.*.quantity' => 'required|integer|min:1|max:50',
+            'proceed' => 'nullable|boolean',
+        ]);
+
+        $main = Product::findOrFail($data['product_id']);
+
+        // Resolve addons (de-duped, current product excluded)
+        $addonRows = collect($data['addons'] ?? [])
+            ->filter(fn ($row) => (int) $row['product_id'] !== $main->id)
+            ->groupBy('product_id')
+            ->map(fn ($rows) => $rows->sum('quantity'));
+
+        $addonProducts = $addonRows->isNotEmpty()
+            ? Product::whereIn('id', $addonRows->keys())->get()->keyBy('id')
+            : collect();
+
+        // Enforce single-branch carts (clear if switching branches).
+        $cart = $request->session()->get('cart', []);
+        if (! empty($cart)) {
+            $existing = Product::find(array_key_first($cart));
+            if ($existing && $existing->branch_id !== $main->branch_id) {
+                $cart = [];
+            }
+        }
+
+        $cart[$main->id] = [
+            'quantity' => isset($cart[$main->id])
+                ? $cart[$main->id]['quantity'] + (int) $data['quantity']
+                : (int) $data['quantity'],
+        ];
+
+        foreach ($addonRows as $addonId => $qty) {
+            $addon = $addonProducts->get($addonId);
+            if (! $addon || $addon->branch_id !== $main->branch_id) {
+                continue;
+            }
+            $cart[$addon->id] = [
+                'quantity' => isset($cart[$addon->id])
+                    ? $cart[$addon->id]['quantity'] + (int) $qty
+                    : (int) $qty,
+            ];
+        }
+
+        $request->session()->put('cart', $cart);
+
+        if (! empty($data['proceed'])) {
+            if (! $request->user()) {
+                return redirect()->route('login')->with('success', 'Sign in to complete your order.');
+            }
+
+            return redirect()->route('checkout.show');
+        }
+
+        return back()->with('success', "Added '{$main->name}' to cart.");
     }
 }

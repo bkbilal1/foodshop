@@ -23,6 +23,7 @@ class Order extends Model
         'customer_phone',
         'customer_address',
         'notes',
+        'cancellation_reason',
         'payment_method',
     ];
 

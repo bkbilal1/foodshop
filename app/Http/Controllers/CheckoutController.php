@@ -23,10 +23,14 @@ class CheckoutController extends Controller
         $user = $request->user();
         $items = [];
         $subtotal = 0.0;
+        $branch = null;
         foreach ($cart as $pid => $row) {
-            $p = Product::find($pid);
+            $p = Product::with('branch')->find($pid);
             if (! $p) {
                 continue;
+            }
+            if (! $branch) {
+                $branch = $p->branch;
             }
             $unit = (float) ($p->discount_price ?? $p->price);
             $line = $unit * (int) $row['quantity'];
@@ -39,6 +43,7 @@ class CheckoutController extends Controller
             'subtotal' => $subtotal,
             'deliveryFee' => 100.0,
             'total' => $subtotal + 100.0,
+            'branch' => $branch,
             'profile' => [
                 'name' => $user->name,
                 'phone' => $user->phone,

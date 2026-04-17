@@ -23,7 +23,7 @@ class ProductController extends Controller
         }
 
         return Inertia::render('admin/products/index', [
-            'products' => $query->orderBy('name')->get(),
+            'products' => $query->orderBy('branch_id')->orderBy('name')->get(),
         ]);
     }
 

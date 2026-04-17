@@ -39,7 +39,14 @@ class AdminOrderController extends Controller
         $this->authorizeBranch($request, $order);
         $data = $request->validate([
             'status' => 'required|in:pending,confirmed,preparing,out_for_delivery,delivered,cancelled',
+            'cancellation_reason' => 'required_if:status,cancelled|nullable|string|max:500',
         ]);
+
+        // Clear any previous reason if the order is moving back into a non-cancelled state.
+        if ($data['status'] !== 'cancelled') {
+            $data['cancellation_reason'] = null;
+        }
+
         $order->update($data);
 
         return back()->with('success', 'Order status updated.');

@@ -16,7 +16,7 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage<SharedData>().props;
+    const { auth, pendingOrdersCount } = usePage<SharedData>().props;
     const role = auth.user?.role;
 
     const items: NavItem[] = [
@@ -26,7 +26,7 @@ export function AppSidebar() {
     if (role === 'super_admin' || role === 'branch_admin') {
         items.push(
             { title: 'Products', url: '/admin/products', icon: UtensilsCrossed },
-            { title: 'Orders', url: '/admin/orders', icon: ClipboardList },
+            { title: 'Orders', url: '/admin/orders', icon: ClipboardList, badge: pendingOrdersCount },
         );
     }
 

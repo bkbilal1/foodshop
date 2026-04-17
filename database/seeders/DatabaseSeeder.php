@@ -30,8 +30,8 @@ class DatabaseSeeder extends Seeder
 
         // Branches
         $branches = [
-            ['name' => 'ChammanBiryani — Lahore Main', 'slug' => 'lahore-main', 'city' => 'Lahore', 'address' => 'Liberty Market, Lahore', 'phone' => '042-1111111'],
-            ['name' => 'ChammanBiryani — Karachi DHA', 'slug' => 'karachi-dha', 'city' => 'Karachi', 'address' => 'DHA Phase 6, Karachi', 'phone' => '021-2222222'],
+            ['name' => 'ChammanBiryani — Haripur', 'slug' => 'haripur', 'city' => 'Haripur', 'address' => 'GT Road, Haripur', 'phone' => '0995-1111111'],
+            ['name' => 'ChammanBiryani — Islamabad', 'slug' => 'islamabad', 'city' => 'Islamabad', 'address' => 'F-7 Markaz, Islamabad', 'phone' => '051-2222222'],
         ];
 
         $branchModels = [];
@@ -41,26 +41,26 @@ class DatabaseSeeder extends Seeder
 
         // Branch Admins
         User::updateOrCreate(
-            ['email' => 'lahore@chammanbiryani.test'],
+            ['email' => 'haripur@chammanbiryani.test'],
             [
-                'name' => 'Lahore Branch Admin',
+                'name' => 'Haripur Branch Admin',
                 'password' => Hash::make('password'),
                 'role' => 'branch_admin',
                 'branch_id' => $branchModels[0]->id,
                 'phone' => '0301-1111111',
-                'address' => 'Liberty, Lahore',
+                'address' => 'GT Road, Haripur',
                 'email_verified_at' => now(),
             ]
         );
         User::updateOrCreate(
-            ['email' => 'karachi@chammanbiryani.test'],
+            ['email' => 'islamabad@chammanbiryani.test'],
             [
-                'name' => 'Karachi Branch Admin',
+                'name' => 'Islamabad Branch Admin',
                 'password' => Hash::make('password'),
                 'role' => 'branch_admin',
                 'branch_id' => $branchModels[1]->id,
                 'phone' => '0302-2222222',
-                'address' => 'DHA, Karachi',
+                'address' => 'F-7 Markaz, Islamabad',
                 'email_verified_at' => now(),
             ]
         );
@@ -82,11 +82,8 @@ class DatabaseSeeder extends Seeder
         // Categories
         $categories = [
             ['name' => 'Biryani', 'slug' => 'biryani', 'image' => 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600'],
-            ['name' => 'BBQ & Grills', 'slug' => 'bbq-grills', 'image' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=600'],
-            ['name' => 'Karahi & Curry', 'slug' => 'karahi-curry', 'image' => 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600'],
-            ['name' => 'Breads', 'slug' => 'breads', 'image' => 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600'],
-            ['name' => 'Desserts', 'slug' => 'desserts', 'image' => 'https://images.unsplash.com/photo-1606471191009-63994c53433b?w=600'],
-            ['name' => 'Beverages', 'slug' => 'beverages', 'image' => 'https://images.unsplash.com/photo-1437418747212-8d9709afab22?w=600'],
+            ['name' => 'Drinks', 'slug' => 'drinks', 'image' => 'https://images.unsplash.com/photo-1437418747212-8d9709afab22?w=600'],
+            ['name' => 'Raita', 'slug' => 'raita', 'image' => 'https://images.unsplash.com/photo-1626200926749-cd3e7f9f0bbc?w=600'],
         ];
 
         $catModels = [];
@@ -94,21 +91,37 @@ class DatabaseSeeder extends Seeder
             $catModels[$c['slug']] = Category::updateOrCreate(['slug' => $c['slug']], $c);
         }
 
-        // Sample products per branch
-        $productCatalog = [
-            ['name' => 'Chicken Biryani (Full)', 'category' => 'biryani', 'price' => 850, 'discount' => 750, 'featured' => true, 'image' => 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800', 'desc' => 'Aromatic basmati rice layered with spiced chicken, our signature dish.'],
-            ['name' => 'Mutton Biryani (Full)', 'category' => 'biryani', 'price' => 1200, 'discount' => null, 'featured' => true, 'image' => 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=800', 'desc' => 'Slow-cooked tender mutton with fragrant basmati rice and saffron.'],
-            ['name' => 'Beef Biryani (Half)', 'category' => 'biryani', 'price' => 600, 'discount' => null, 'featured' => false, 'image' => 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=800', 'desc' => 'Spicy beef biryani with traditional Lahori flavour.'],
-            ['name' => 'Chicken Tikka', 'category' => 'bbq-grills', 'price' => 450, 'discount' => 399, 'featured' => true, 'image' => 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=800', 'desc' => 'Charcoal grilled chicken marinated overnight in yogurt and spices.'],
-            ['name' => 'Seekh Kebab', 'category' => 'bbq-grills', 'price' => 350, 'discount' => null, 'featured' => false, 'image' => 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800', 'desc' => 'Minced beef seekh kebabs char-grilled to perfection.'],
-            ['name' => 'Chicken Karahi', 'category' => 'karahi-curry', 'price' => 1100, 'discount' => null, 'featured' => true, 'image' => 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800', 'desc' => 'Wok-fried chicken with tomatoes, ginger, and green chillies.'],
-            ['name' => 'Garlic Naan', 'category' => 'breads', 'price' => 80, 'discount' => null, 'featured' => false, 'image' => 'https://images.unsplash.com/photo-1601050690294-e0b00cd14a87?w=800', 'desc' => 'Soft naan brushed with garlic butter, baked in tandoor.'],
-            ['name' => 'Roghni Naan', 'category' => 'breads', 'price' => 100, 'discount' => null, 'featured' => false, 'image' => 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800', 'desc' => 'Traditional Lahori naan topped with sesame seeds.'],
-            ['name' => 'Gulab Jamun (4pcs)', 'category' => 'desserts', 'price' => 250, 'discount' => null, 'featured' => true, 'image' => 'https://images.unsplash.com/photo-1606471191009-63994c53433b?w=800', 'desc' => 'Soft milk dumplings soaked in fragrant rose syrup.'],
-            ['name' => 'Kheer', 'category' => 'desserts', 'price' => 200, 'discount' => null, 'featured' => false, 'image' => 'https://images.unsplash.com/photo-1568051243851-f9b136146e97?w=800', 'desc' => 'Slow-cooked rice pudding with cardamom and pistachios.'],
-            ['name' => 'Mango Lassi', 'category' => 'beverages', 'price' => 220, 'discount' => 180, 'featured' => false, 'image' => 'https://images.unsplash.com/photo-1571805341302-f857839ea141?w=800', 'desc' => 'Thick, creamy mango lassi blended with yogurt.'],
-            ['name' => 'Fresh Lime Soda', 'category' => 'beverages', 'price' => 150, 'discount' => null, 'featured' => false, 'image' => 'https://images.unsplash.com/photo-1437418747212-8d9709afab22?w=800', 'desc' => 'Refreshing lime soda — sweet, salty, or mixed.'],
+        // Drink size variants — three sizes per drink.
+        $drinks = [
+            ['base' => 'Pepsi', 'image' => 'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=800', 'desc' => 'Refreshing Pepsi cola — chilled and ready to pair with your biryani.'],
+            ['base' => 'Sting', 'image' => 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800', 'desc' => 'Energy drink with a citrus kick — your boost in a bottle.'],
+            ['base' => 'Mountain Dew', 'image' => 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800', 'desc' => 'Mountain Dew — bold citrus soda, served chilled.'],
         ];
+        $drinkSizes = [
+            'Regular' => ['Pepsi' => 60,  'Sting' => 80,  'Mountain Dew' => 60],
+            '1 L'     => ['Pepsi' => 150, 'Sting' => 200, 'Mountain Dew' => 150],
+            '1.5 L'   => ['Pepsi' => 220, 'Sting' => 280, 'Mountain Dew' => 220],
+        ];
+
+        $productCatalog = [
+            ['name' => 'Chicken Biryani', 'category' => 'biryani', 'price' => 850, 'discount' => 750, 'featured' => true, 'image' => 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800', 'desc' => 'Aromatic basmati rice layered with spiced chicken — our signature dish, slow-cooked in copper handis over charcoal.'],
+            ['name' => 'Cucumber Raita', 'category' => 'raita', 'price' => 120, 'discount' => null, 'featured' => true, 'image' => 'https://images.unsplash.com/photo-1626200926749-cd3e7f9f0bbc?w=800', 'desc' => 'Cool yogurt raita with grated cucumber, mint and a hint of cumin — a cooling classic.'],
+        ];
+
+        // Mark Regular Pepsi as featured so the home page shows it as the Drinks card.
+        foreach ($drinkSizes as $sizeLabel => $prices) {
+            foreach ($drinks as $drink) {
+                $productCatalog[] = [
+                    'name' => "{$drink['base']} - {$sizeLabel}",
+                    'category' => 'drinks',
+                    'price' => $prices[$drink['base']],
+                    'discount' => null,
+                    'featured' => $drink['base'] === 'Pepsi' && $sizeLabel === 'Regular',
+                    'image' => $drink['image'],
+                    'desc' => $drink['desc'],
+                ];
+            }
+        }
 
         foreach ($branchModels as $branch) {
             foreach ($productCatalog as $p) {

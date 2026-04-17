@@ -12,6 +12,9 @@ interface Props {
     branches: Branch[];
 }
 
+const inputCls =
+    'w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-600/20';
+
 export default function UserForm({ user, branches }: Props) {
     const { data, setData, post, put, processing, errors } = useForm({
         name: user?.name || '',
@@ -35,55 +38,117 @@ export default function UserForm({ user, branches }: Props) {
             <div className="mx-auto w-full max-w-2xl p-4">
                 <h1 className="font-serif text-2xl font-bold">{user ? 'Edit User' : 'New User'}</h1>
 
-                <form onSubmit={submit} className="mt-6 space-y-4 rounded-xl border bg-card p-6">
-                    <Field label="Name" error={errors.name}>
-                        <input className="input" value={data.name} onChange={(e) => setData('name', e.target.value)} required />
+                <form onSubmit={submit} className="mt-6 space-y-5 rounded-xl border bg-card p-6 shadow-sm">
+                    <Field label="Name" error={errors.name} required>
+                        <input
+                            className={inputCls}
+                            value={data.name}
+                            onChange={(e) => setData('name', e.target.value)}
+                            placeholder="Full name"
+                            required
+                        />
                     </Field>
-                    <Field label="Email" error={errors.email}>
-                        <input type="email" className="input" value={data.email} onChange={(e) => setData('email', e.target.value)} required />
+                    <Field label="Email" error={errors.email} required>
+                        <input
+                            type="email"
+                            className={inputCls}
+                            value={data.email}
+                            onChange={(e) => setData('email', e.target.value)}
+                            placeholder="user@example.com"
+                            required
+                        />
                     </Field>
-                    <Field label={user ? 'New Password (leave blank to keep)' : 'Password'} error={errors.password}>
-                        <input type="password" className="input" value={data.password} onChange={(e) => setData('password', e.target.value)} {...(!user && { required: true })} />
+                    <Field
+                        label={user ? 'New Password (leave blank to keep current)' : 'Password'}
+                        error={errors.password}
+                        required={!user}
+                    >
+                        <input
+                            type="password"
+                            className={inputCls}
+                            value={data.password}
+                            onChange={(e) => setData('password', e.target.value)}
+                            placeholder={user ? 'Leave blank to keep current password' : 'At least 6 characters'}
+                            {...(!user && { required: true })}
+                        />
                     </Field>
-                    <Field label="Role" error={errors.role}>
-                        <select className="input" value={data.role} onChange={(e) => setData('role', e.target.value as UserRole)}>
+                    <Field label="Role" error={errors.role} required>
+                        <select
+                            className={inputCls}
+                            value={data.role}
+                            onChange={(e) => setData('role', e.target.value as UserRole)}
+                        >
                             <option value="customer">Customer</option>
                             <option value="branch_admin">Branch Admin</option>
                             <option value="super_admin">Super Admin</option>
                         </select>
                     </Field>
                     {data.role === 'branch_admin' && (
-                        <Field label="Branch" error={errors.branch_id}>
-                            <select className="input" value={data.branch_id ?? ''} onChange={(e) => setData('branch_id', e.target.value ? Number(e.target.value) : null)} required>
+                        <Field label="Branch" error={errors.branch_id} required>
+                            <select
+                                className={inputCls}
+                                value={data.branch_id ?? ''}
+                                onChange={(e) => setData('branch_id', e.target.value ? Number(e.target.value) : null)}
+                                required
+                            >
                                 <option value="">Select branch...</option>
                                 {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                             </select>
                         </Field>
                     )}
                     <Field label="Phone" error={errors.phone}>
-                        <input className="input" value={data.phone ?? ''} onChange={(e) => setData('phone', e.target.value)} />
+                        <input
+                            className={inputCls}
+                            value={data.phone ?? ''}
+                            onChange={(e) => setData('phone', e.target.value)}
+                            placeholder="0300-XXXXXXX"
+                        />
                     </Field>
                     <Field label="Address" error={errors.address}>
-                        <input className="input" value={data.address ?? ''} onChange={(e) => setData('address', e.target.value)} />
+                        <input
+                            className={inputCls}
+                            value={data.address ?? ''}
+                            onChange={(e) => setData('address', e.target.value)}
+                        />
                     </Field>
 
-                    <div className="flex gap-2 pt-2">
-                        <button type="submit" disabled={processing} className="rounded-md bg-amber-600 px-5 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-60">
-                            {user ? 'Update' : 'Create'}
+                    <div className="flex gap-2 border-t pt-4">
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="rounded-md bg-amber-600 px-5 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-60"
+                        >
+                            {processing ? 'Saving...' : user ? 'Update' : 'Create'}
                         </button>
-                        <Link href={route('admin.users.index')} className="rounded-md border px-5 py-2 text-sm">Cancel</Link>
+                        <Link
+                            href={route('admin.users.index')}
+                            className="rounded-md border px-5 py-2 text-sm hover:bg-muted"
+                        >
+                            Cancel
+                        </Link>
                     </div>
                 </form>
             </div>
-            <style>{`.input{width:100%;border:1px solid hsl(var(--border));border-radius:.375rem;padding:.5rem .75rem;font-size:.875rem;background:hsl(var(--background))}.input:focus{outline:none;border-color:#d97706}`}</style>
         </AppLayout>
     );
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+function Field({
+    label,
+    error,
+    required,
+    children,
+}: {
+    label: string;
+    error?: string;
+    required?: boolean;
+    children: React.ReactNode;
+}) {
     return (
         <div>
-            <label className="mb-1 block text-xs font-medium">{label}</label>
+            <label className="mb-1.5 block text-sm font-medium">
+                {label} {required && <span className="text-rose-600">*</span>}
+            </label>
             {children}
             {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
         </div>

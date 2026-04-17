@@ -1,6 +1,7 @@
 import PublicLayout from '@/layouts/public-layout';
-import { type Product } from '@/types';
+import { type Branch, type Product } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
+import { MapPin, Phone, Store } from 'lucide-react';
 
 interface CartLine {
     product: Product;
@@ -14,10 +15,11 @@ interface Props {
     subtotal: number;
     deliveryFee: number;
     total: number;
+    branch: Branch | null;
     profile: { name: string; phone: string | null; address: string | null };
 }
 
-export default function CheckoutIndex({ items, subtotal, deliveryFee, total, profile }: Props) {
+export default function CheckoutIndex({ items, subtotal, deliveryFee, total, branch, profile }: Props) {
     const { data, setData, post, processing, errors } = useForm({
         customer_name: profile.name || '',
         customer_phone: profile.phone || '',
@@ -39,6 +41,31 @@ export default function CheckoutIndex({ items, subtotal, deliveryFee, total, pro
 
                 <form onSubmit={submit} className="mt-6 grid gap-6 lg:grid-cols-3">
                     <div className="space-y-6 lg:col-span-2">
+                        {/* Branch confirmation — order will be sent to this branch's admin */}
+                        {branch && (
+                            <section className="rounded-xl border-2 border-amber-200 bg-amber-50 p-5">
+                                <div className="flex items-start gap-3">
+                                    <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full bg-amber-600 text-white">
+                                        <Store className="size-5" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="text-xs uppercase tracking-wider text-amber-700">Order will be sent to</p>
+                                        <h2 className="font-serif text-lg font-bold text-amber-900">{branch.name}</h2>
+                                        {branch.address && (
+                                            <p className="mt-1 flex items-center gap-1 text-sm text-amber-900">
+                                                <MapPin className="size-3.5" /> {branch.address}
+                                            </p>
+                                        )}
+                                        {branch.phone && (
+                                            <p className="flex items-center gap-1 text-sm text-amber-900">
+                                                <Phone className="size-3.5" /> {branch.phone}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+
                         <section className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
                             <h2 className="font-semibold">Delivery Details</h2>
                             <div className="mt-4 grid gap-4 md:grid-cols-2">

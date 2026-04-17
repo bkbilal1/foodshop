@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Order;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -40,7 +41,20 @@ class HandleInertiaRequests extends Middleware
 
         $user = $request->user();
         $cart = $request->session()->get('cart', []);
-        $cartCount = array_sum(array_column($cart, 'quantity'));
+        // Count unique product lines, not total quantity (so 3 Pepsi + 2 Biryani = 2, not 5).
+        $cartCount = count($cart);
+
+        // Pending orders count (so admins see a badge / can show a notification).
+        $pendingOrdersCount = 0;
+        if ($user) {
+            $query = Order::where('status', 'pending');
+            if ($user->role === 'branch_admin') {
+                $query->where('branch_id', $user->branch_id);
+                $pendingOrdersCount = $query->count();
+            } elseif ($user->role === 'super_admin') {
+                $pendingOrdersCount = $query->count();
+            }
+        }
 
         return array_merge(parent::share($request), [
             ...parent::share($request),
@@ -62,6 +76,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'cartCount' => $cartCount,
+            'pendingOrdersCount' => $pendingOrdersCount,
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
